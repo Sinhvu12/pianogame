@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Sân chơi Piano – Trò chơi học nhạc</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f4ff;--fg:#25224a;--card:#fff;--pri:#5b55c8;--acc:#ff7a59;--ok:#2fb36b;--bad:#e5484d;--mut:#6d6a93;--bd:#ddd9f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17152e;--fg:#efedff;--card:#242147;--mut:#a5a2d0;--bd:#3a3669;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17152e;--fg:#efedff;--card:#242147;--mut:#a5a2d0;--bd:#3a3669;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:920px;margin:auto;padding:16px}
+h1{font-size:clamp(26px,5vw,38px);margin:8px 0 4px}p.sub{color:var(--mut);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.gc{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:18px;text-decoration:none;color:inherit;transition:.15s;display:block}
+.gc:hover{transform:translateY(-3px);border-color:var(--pri)}.gc .e{font-size:42px}.gc h3{margin:6px 0 2px}.gc p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--pri);border-radius:99px;padding:2px 10px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.top a{color:var(--pri);font-weight:700;text-decoration:none}
+.top h2{margin:0;font-size:22px;flex:1}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;background:var(--pri);color:#fff;cursor:pointer}
+button.alt{background:var(--card);color:var(--fg);border:2px solid var(--bd)}
+.hud{display:flex;gap:18px;justify-content:center;margin-bottom:10px;color:var(--mut)}.hud b{color:var(--fg)}
+.card{background:var(--card);border:2px solid var(--bd);border-radius:18px;padding:18px;text-align:center;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.big{font-size:84px;font-weight:800;color:var(--pri);line-height:1}
+#msg{height:30px;text-align:center;font-weight:700;margin:8px 0}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.tower{display:flex;flex-direction:column-reverse;gap:4px}.blk{width:76px;height:34px;border-radius:8px;background:var(--bd);font-weight:800;font-size:22px;display:grid;place-items:center;color:var(--mut)}
+.blk.f{background:var(--acc);color:#fff}
+.slots{display:flex;gap:8px}.slot{width:54px;height:54px;border-radius:12px;border:2px dashed var(--bd);display:grid;place-items:center;font-size:24px;font-weight:800}.slot.f{border:2px solid var(--ok);color:var(--ok)}
+.row{display:flex;gap:8px}.box{font-style:normal;width:44px;height:56px;border-radius:10px;border:2px solid var(--bd);display:grid;place-items:center;font-size:22px}
+.box.cur{border-color:var(--acc);background:rgba(255,122,89,.2)}.box.ok{background:var(--ok);color:#fff}.box.bad{background:var(--bad);color:#fff}
+.tap{width:100%;margin-top:10px;padding:22px;font-size:20px;background:var(--acc);touch-action:manipulation}
+.piano{position:relative;display:flex;height:170px;margin-top:14px;user-select:none;touch-action:manipulation}
+.w{flex:1;background:#fff;border:1px solid #8884b8;border-radius:0 0 8px 8px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;color:#25224a;font-size:13px;font-weight:700;cursor:pointer}
+.w span{visibility:hidden}.lab .w span{visibility:visible}.w:active{background:#e7e4ff}
+.b{position:absolute;top:0;width:5.2%;height:60%;background:#25224a;border-radius:0 0 6px 6px;cursor:pointer;z-index:2}.b:active{background:#4a4590}
+.w.ok{background:#8fe3b2}.w.bad{background:#ff9b9b}
+svg.staff{width:min(100%,320px);height:auto}
+.stars{font-size:42px}.hud{flex-wrap:wrap}.trk{position:relative;height:32px;width:100%;flex:1 1 100%}.trk span{position:absolute;font-size:26px;transition:left .4s}.trk b{position:absolute;right:0;font-size:26px}.w.hl{background:#ffb199}.box.wide{width:auto;min-width:64px;padding:0 12px}.car{font-size:24px;line-height:1.2;min-width:84px}.car small{font-size:12px}.b.ok{background:var(--ok)}.b.bad{background:var(--bad)}.set{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.set select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--fg)}
+</style></head><body><main>
+<section id="home">
+<h1>🎹 Sân chơi Piano</h1><p class="sub">Chín trò chơi giúp bé và người mới học quen bàn phím, đọc nốt khóa Sol và khóa Fa, nghe nhạc, giữ nhịp. Có 3 cấp độ và giọng nói hướng dẫn tiếng Việt hoặc English.</p>
+<div class="grid">
+<a class="gc" href="#street"><span class="tag">Phím đàn</span><div class="e">🏙️</div><h3>Phố Phím Đàn</h3><p>Tìm đúng phím trên đàn theo tên nốt hiện ra.</p></a>
+<a class="gc" href="#tower"><span class="tag">Lý thuyết</span><div class="e">🗼</div><h3>Tháp Chữ Cái</h3><p>Xếp bảng chữ cái âm nhạc: lên, xuống, nhảy cách.</p></a>
+<a class="gc" href="#staff"><span class="tag">Khuông nhạc</span><div class="e">🐛</div><h3>Sâu Đo Đọc Nốt</h3><p>Nhìn nốt trên khuông nhạc và bấm đúng phím.</p></a>
+<a class="gc" href="#ear"><span class="tag">Luyện tai</span><div class="e">🎧</div><h3>Giai Điệu Bí Ẩn</h3><p>Nghe giai điệu ngắn rồi chơi lại bằng phím đàn.</p></a>
+<a class="gc" href="#rhythm"><span class="tag">Nhịp điệu</span><div class="e">🚂</div><h3>Tàu Nhịp Điệu</h3><p>Đếm nhịp rồi gõ đúng lúc các ô ● xuất hiện.</p></a>
+<a class="gc" href="#free"><span class="tag">Khám phá</span><div class="e">🎹</div><h3>Chơi Tự Do</h3><p>Chạm phím để nghe tên nốt và xem nốt trên khuông nhạc, cả phím đen.</p></a>
+<a class="gc" href="#train"><span class="tag">Nhịp điệu</span><div class="e">🚃</div><h3>Xếp Toa Tàu</h3><p>Nghe một nhịp rồi xếp các toa nốt đen, móc đơn, nghỉ cho giống.</p></a>
+<a class="gc" href="#simon"><span class="tag">Trí nhớ</span><div class="e">🧠</div><h3>Nhớ Giai Điệu</h3><p>Nghe dãy nốt dài dần rồi chơi lại. Có 3 trái tim để thử.</p></a>
+<a class="gc" href="#turtle"><span class="tag">Khuông nhạc</span><div class="e">🐢</div><h3>Rùa Con Về Biển</h3><p>Đọc cả hàng nốt trên khuông, bấm từng nốt để rùa con bò ra biển.</p></a>
+</div></section>
+<section id="play" hidden>
+<div class="top"><a href="#">← Trang chủ</a><h2 id="gt"></h2><button class="alt" id="lb">Hiện/ẩn tên phím</button></div>
+<div class="set"><select id="slv"><option value="1">⭐ Dễ (cho bé)</option><option value="2">⭐⭐ Vừa</option><option value="3">⭐⭐⭐ Khó</option></select><select id="scl"><option value="t">Khóa Sol 𝄞 (C4–B5)</option><option value="b">Khóa Fa (C3–B4)</option></select><select id="svo"><option value="vi">🔊 Giọng tiếng Việt</option><option value="en">🔊 English voice</option><option value="off">🔇 Tắt tiếng nói</option></select></div><div id="stage"></div><div class="piano" id="kb"></div>
+</section></main>
+<script>
+const $=s=>document.querySelector(s),LET='CDEFGAB',OFF=[0,2,4,5,7,9,11];
+const BL=[0,1,3,4,5,7,8,10,11,12];let BASE=60,SK=0,SAY=null,TRK=null;const S={lv:1,cl:'t',vo:'vi'};try{Object.assign(S,JSON.parse(localStorage.getItem('pg')||'{}'))}catch(e){}
+const M=n=>BASE+OFF[n%7]+12*(n/7|0),rnd=n=>Math.random()*n|0,VI='Đô Rê Mi Fa Sol La Si'.split(' ');
+function say(vi,en,cb){const k=++SK,f=()=>{if(k===SK&&cb){const c=cb;cb=null;c()}};try{if(S.vo==='off'||!window.speechSynthesis)throw 0;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(S.vo==='vi'?vi:en);u.lang=S.vo==='vi'?'vi-VN':'en-US';u.rate=.85;u.pitch=1.15;u.onend=f;u.onerror=f;speechSynthesis.speak(u);setTimeout(f,6000)}catch(e){setTimeout(f,300)}}
+const again=()=>SAY&&say(SAY[0],SAY[1]);
+let ac;const audio=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+function tone(m,t=0,d=.5){const a=audio(),o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.35,s+.01);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.05)}
+/* keyboard */
+const kbEl=$('#kb'),kb={on:null,labels:v=>kbEl.classList.toggle('lab',v),flash(n,ok,b){const e=kbEl.children[n===null?14+BL.indexOf(b):n];e.classList.add(ok?'ok':'bad');setTimeout(()=>e.classList.remove('ok','bad'),350)}};
+for(let n=0;n<14;n++){const e=document.createElement('div');e.className='w';e.innerHTML=`<span>${LET[n%7]}${n%7==0?4+(n/7|0):''}</span>`;e.onpointerdown=()=>{tone(M(n));kb.on&&kb.on(n)};kbEl.appendChild(e)}
+BL.forEach(i=>{const e=document.createElement('div');e.className='b';e.style.left=((i+1)/14*100-2.6)+'%';e.onpointerdown=()=>{tone(M(i)+1);kb.on&&kb.on(null,i)};kbEl.appendChild(e)});
+$('#lb').onclick=()=>kbEl.classList.toggle('lab');
+function setBase(){BASE=S.cl==='b'?48:60;[...kbEl.querySelectorAll('.w')].forEach((e,n)=>e.firstChild.textContent=LET[n%7]+(n%7==0?BASE/12-1+(n/7|0):''))}
+[['slv','lv'],['scl','cl'],['svo','vo']].forEach(([i,k])=>{const e=$('#'+i);e.value=S[k];e.onchange=()=>{S[k]=e.value;try{localStorage.setItem('pg',JSON.stringify(S))}catch(x){}go()}});
+/* helpers */
+const stage=$('#stage');let cleanup=()=>{},tm;
+const PR=[['Giỏi quá!','Great job!'],['Tuyệt vời!','Awesome!'],['Đúng rồi!','Well done!']],BD=[['Thử lại nhé!','Try again!'],['Chưa đúng, cố lên!','Not yet, you can do it!']];
+const fb=(t,c='',q)=>{const m=$('#msg');m.textContent=t;m.className=c;if(!q&&c){const p=c=='ok'?PR[rnd(3)]:BD[rnd(2)];say(p[0],p[1])}};
+const hud=(l,q,N,s)=>$('#hud').innerHTML=`<span>${l} <b>${q}/${N}</b></span><span>⭐ <b>${s}</b></span>${TRK?`<div class="trk"><span style="left:${(q-1)/N*88}%">${TRK[0]}</span><b>${TRK[1]}</b></div>`:''}`;
+const shell=()=>{SAY=null;TRK=null;stage.innerHTML='<div id="hud" class="hud"></div><div id="prompt" class="card"></div><div id="msg"></div><div style="text-align:center"><button class="alt" onclick="again()">🔊 Nghe hướng dẫn</button></div>'};
+function end(sc,N,u='câu đúng ngay lần đầu'){const r=sc/N,s=r>=.9?3:r>=.6?2:1;kb.on=null;say(`Hoàn thành! Bạn được ${s} sao`,`All done! You got ${s} stars`);$('#prompt').innerHTML=`<div class="stars">${'⭐'.repeat(s)}${'☆'.repeat(3-s)}</div><h3>${sc}/${N} ${u}</h3><div><button onclick="go()">Chơi lại</button> <button class="alt" onclick="location.hash=''">Trang chủ</button></div>`;fb('')}
+/* games */
+function quiz(N,make,labels,trk){shell();TRK=trk;kb.labels(labels);let q=0,sc=0,miss=0,cur;
+ const next=()=>{if(q>=N)return end(sc,N);cur=make();$('#prompt').innerHTML=cur.html;miss=0;SAY=cur.say;again();hud('Câu',q+1,N,sc);fb('')};
+ kb.on=(n,b)=>{if(!cur)return;let ok;if(n===null){if(cur.bk===undefined){fb('Đó là phím đen, hãy thử phím trắng','bad');return}ok=b===cur.bk}else ok=cur.check(n);kb.flash(n,ok,b);if(ok){if(!miss)sc++;q++;cur=null;fb('Đúng rồi! 🎉','ok');tm=setTimeout(next,1500)}else{miss++;fb('Chưa đúng, thử lại nhé','bad')}};
+ cleanup=()=>clearTimeout(tm);next()}
+const street=()=>{const lv=+S.lv,pool=[5,7,7][lv-1];quiz([6,10,10][lv-1],()=>{
+ if(lv==3&&rnd(3)==0){const i=BL[rnd(10)],l=i%7,oc=BASE/12-1+(i/7|0);return{bk:i,html:`<div>Tìm phím đen</div><div class="big">${LET[l]}♯${oc}</div><div>${VI[l]} thăng</div>`,say:[`Tìm phím đen ${VI[l]} thăng`,`Find the black key ${LET[l]} sharp`],check:()=>false}}
+ const t=rnd(pool),o=lv==3?rnd(2):0,oc=BASE/12-1+o,side=lv==3?(o?', bên phải':', bên trái'):'',sideEn=lv==3?(o?', right side':', left side'):'';
+ return{html:`<div>Tìm phím nốt${lv==3?' (đúng bên đàn)':''}</div><div class="big">${LET[t]}${lv==3?oc:''}</div><div>${VI[t]}</div>`,say:[`Tìm phím ${VI[t]}${side}`,`Find the key ${LET[t]}${sideEn}`],check:n=>lv==3?n===t+7*o:n%7===t}},lv==1)};
+function staffSvg(ns,bass,cur){ns=[].concat(ns);const b=bass?-3:2,y=k=>130-(k-b)*6,m=ns.length,xs=ns.map((_,i)=>m==1?150:100+i*170/(m-1));let s='<svg class="staff" viewBox="0 0 300 190" fill="none" stroke="currentColor" stroke-linecap="round"><g stroke-width="1.5">';
+ for(let i=0;i<5;i++)s+=`<line x1="10" x2="290" y1="${y(b+2*i)}" y2="${y(b+2*i)}"/>`;
+ ns.forEach((n,i)=>{const x=xs[i];for(let k=b-2;k>=n;k-=2)s+=`<line x1="${x-16}" x2="${x+16}" y1="${y(k)}" y2="${y(k)}"/>`;for(let k=b+10;k<=n;k+=2)s+=`<line x1="${x-16}" x2="${x+16}" y1="${y(k)}" y2="${y(k)}"/>`});
+ s+='</g>';
+ if(bass){const f=y(3);s+=`<path d="M30 ${f} c0-16 38-18 38 4 c0 22-18 32-38 40" stroke-width="4"/><circle cx="26" cy="${f}" r="4.5" fill="currentColor" stroke="none"/><circle cx="76" cy="${f-6}" r="3" fill="currentColor" stroke="none"/><circle cx="76" cy="${f+6}" r="3" fill="currentColor" stroke="none"/>`}
+ else s+='<text x="22" y="132" font-size="96" fill="currentColor" stroke="none">𝄞</text>';
+ ns.forEach((n,i)=>{const x=xs[i],c=i<cur?'var(--ok)':i==cur?'var(--acc)':'currentColor',up=n<b+4,sx=up?x+9:x-9;s+=`<ellipse cx="${x}" cy="${y(n)}" rx="10" ry="7" fill="${c}" stroke="none" transform="rotate(-18 ${x} ${y(n)})"/><line stroke="${c}" stroke-width="2.5" x1="${sx}" x2="${sx}" y1="${y(n)}" y2="${y(n)+(up?-40:40)}"/>`});
+ return s+'</svg>'}
+const staff=()=>{const lv=+S.lv,bass=S.cl=='b',pool=[[2,3,4,5,6],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,8,9,10,11,12,13]][lv-1];
+ quiz([6,10,12][lv-1],()=>{const t=pool[rnd(pool.length)];return{html:`<div>${bass?'Khóa Fa':'Khóa Sol'} – đây là nốt nào? Bấm đúng phím.</div>${staffSvg(t,bass)}`,say:['Nốt này là nốt nào? Hãy bấm đúng phím','Which note is this? Press the right key'],check:n=>n===t}},lv==1,['🐛','🍃'])};
+function tower(){shell();kb.labels(true);const lv=+S.lv,R=[4,6,6][lv-1],len=[4,5,6][lv-1];let r=0,sc=0,miss,pos,seq,txt;
+ const draw=()=>$('#prompt').innerHTML=`<div>${txt}</div><div class="tower">${seq.map((l,i)=>`<div class="blk ${i<=pos?'f':''}">${i<=pos?LET[l]:'?'}</div>`).join('')}</div>`;
+ function round(){if(r>=R)return end(sc,R,'tháp xây đúng ngay lần đầu');const dir=lv==1||rnd(2)?1:-1,step=lv==3&&r%2?2:1,s=rnd(7);seq=Array.from({length:len},(_,i)=>((s+dir*step*i)%7+7)%7);pos=0;miss=0;
+  txt=`Xếp tháp từ <b>${LET[s]}</b> (${VI[s]}) ${dir>0?'đi lên':'đi xuống'}${step==2?', nhảy cách 1 nốt':''}`;draw();
+  SAY=[`Xếp tháp từ ${VI[s]}, đi ${dir>0?'lên':'xuống'}${step==2?', nhảy cách một nốt':''}`,`Build the tower from ${LET[s]}, going ${dir>0?'up':'down'}${step==2?', skipping one letter':''}`];again();hud('Tháp',r+1,R,sc);fb('')}
+ kb.on=n=>{if(n===null||pos>=len)return;const ok=n%7===seq[pos+1];kb.flash(n,ok);if(ok){pos++;draw();if(pos==len-1){if(!miss)sc++;r++;pos=len;fb('Tháp hoàn thành! 🎉','ok');tm=setTimeout(round,1600)}}else{miss++;fb('Chưa đúng, thử lại nhé','bad')}};
+ cleanup=()=>clearTimeout(tm);round()}
+function ear(){const lv=+S.lv;shell();kb.labels(lv==1);const L=[[2,2,3],[2,3,3,4],[3,4,4,5,5]][lv-1],pl=[5,8,11][lv-1],R=L.length;let r=0,sc=0,miss,pos,mel;
+ const play=()=>mel.forEach((n,i)=>tone(M(n),i*.6,.55));
+ const draw=()=>{$('#prompt').innerHTML=`<div>Nghe rồi chơi lại ${mel.length} nốt</div><div class="slots">${mel.map((n,i)=>`<div class="slot ${i<pos?'f':''}">${i<pos?LET[n%7]:'♪'}</div>`).join('')}</div><button id="pl">▶ Nghe lại</button>`;$('#pl').onclick=play};
+ function round(){if(r>=R)return end(sc,R,'giai điệu đúng ngay lần đầu');mel=[];while(mel.length<L[r]){const n=rnd(pl);if(n!==mel[mel.length-1])mel.push(n)}pos=0;miss=0;draw();hud('Giai điệu',r+1,R,sc);fb('');
+  say(`Nghe kỹ rồi chơi lại ${mel.length} nốt`,`Listen, then play back ${mel.length} notes`,play)}
+ kb.on=n=>{if(n===null||pos>=mel.length)return;const ok=n===mel[pos];kb.flash(n,ok);if(ok){pos++;draw();if(pos==mel.length){if(!miss)sc++;r++;fb('Tuyệt vời! 🎧','ok');tm=setTimeout(round,1600)}}else{miss++;pos=0;draw();fb('Chưa đúng, nghe lại nhé','bad',1);say('Chưa đúng, nghe lại nhé','Not quite, listen again',play)}};
+ cleanup=()=>clearTimeout(tm);round()}
+function rhythm(){shell();kb.on=null;kb.labels(false);const lv=+S.lv,P=[['10101010','11001100','10101100'],['11101110','10110110','11011010','10111011'],['11011011','10110111','11101011','01110111']][lv-1],d=60/[66,84,100][lv-1],W=[.28,.2,.15][lv-1];let r=0,ok=0,tot=0,t0,p,done,run=false,raf;
+ stage.insertAdjacentHTML('beforeend','<button id="tap" class="tap">Gõ nhịp (Space)</button>');
+ $('#prompt').innerHTML='<div>Đếm 4 nhịp, rồi gõ đúng lúc ô <b>●</b> sáng lên.</div><button id="go1">Bắt đầu</button>';hud('Toa',0,P.length,ok);
+ SAY=['Đếm bốn nhịp, rồi gõ khi ô tròn sáng lên','Count four beats, then tap when the dot lights up'];again();
+ const boxes=()=>document.querySelectorAll('.box');
+ function round(){speechSynthesis&&speechSynthesis.cancel();p=P[r];done=[];tot+=p.split('1').length-1;const a=audio();t0=a.currentTime+.5;run=true;
+  for(let i=0;i<12;i++)tone(i%4?67:79,t0-a.currentTime+i*d,.07);
+  $('#prompt').innerHTML=`<div>Đếm: <b id="ci"></b></div><div class="row">${[...p].map(c=>`<i class="box">${c=='1'?'●':'–'}</i>`).join('')}</div>`;hud('Toa',r+1,P.length,ok);fb('');
+  const tick=()=>{const k=Math.floor((audio().currentTime-t0)/d);boxes().forEach((b,i)=>b.classList.toggle('cur',i===k-4));$('#ci').textContent=k<0?'':k<4?k+1:'🎵';
+   if(k>=12){run=false;r++;tm=setTimeout(()=>r<P.length?round():end(ok,tot,'nốt đúng nhịp'),600);return}raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+ function hit(){if(!run)return;const now=audio().currentTime,k=Math.round((now-t0)/d)-4;if(k<0||k>7)return;const b=boxes()[k];
+  if(p[k]=='1'&&!done[k]&&Math.abs(now-t0-(k+4)*d)<W){done[k]=1;ok++;b.classList.add('ok');tone(72,0,.25);fb('Chuẩn nhịp! ♪','ok',1)}else{b.classList.add('bad');fb('Lệch nhịp','bad',1)}}
+ const key=e=>{if(e.code==='Space'){e.preventDefault();hit()}};document.addEventListener('keydown',key);
+ $('#tap').onpointerdown=hit;$('#go1').onclick=round;
+ cleanup=()=>{clearTimeout(tm);cancelAnimationFrame(raf);run=false;document.removeEventListener('keydown',key)}}
+function free(){shell();kb.labels(true);const bass=S.cl=='b';$('#hud').textContent='Chơi tự do';
+ $('#prompt').innerHTML='<div>Chạm vào phím bất kỳ để nghe tên nốt</div><div class="big" id="fn">🎹</div><div id="fv"></div><div id="fs"></div>';
+ SAY=['Chạm vào phím bất kỳ để nghe tên nốt','Tap any key to hear its name'];again();
+ kb.on=(n,b)=>{const sh=n===null,i=sh?b:n,l=i%7,oc=BASE/12-1+(i/7|0);$('#fn').textContent=LET[l]+(sh?'♯':'')+oc;$('#fv').textContent=VI[l]+(sh?' thăng':'');$('#fs').innerHTML=sh?'':staffSvg(i,bass);say(VI[l]+(sh?' thăng':''),LET[l]+(sh?' sharp':''))}}
+function train(){shell();kb.on=null;const lv=+S.lv,C={q:{s:'♩',b:1,n:[0],t:'nốt đen'},e:{s:'♫',b:1,n:[0,.5],t:'hai móc đơn'},r:{s:'💤',b:1,n:[],t:'nghỉ'},h:{s:'♩ ―',b:2,n:[0],t:'nốt trắng'}},pal=['qe','qer','qerh'][lv-1].split(''),R=5,d=[.7,.6,.5][lv-1];let r=0,sc=0,miss,tgt,mine,ans=false;
+ SAY=['Nghe nhịp rồi xếp toa tàu cho giống','Listen to the rhythm and build the train'];
+ const beats=a=>a.reduce((s,k)=>s+C[k].b,0),sig=a=>{let t=0,o=[];a.forEach(k=>{C[k].n.forEach(x=>o.push(t+x));t+=C[k].b});return o.join()};
+ const play=a=>{let t=.1;a.forEach(k=>{C[k].n.forEach(o=>tone(72,t+o*d,.25));t+=C[k].b*d})};
+ const draw=()=>{$('#prompt').innerHTML=`<div>Nghe nhịp rồi xếp toa tàu cho giống (đủ 4 nhịp)</div><div class="row">${mine.map(k=>`<i class="box wide">${C[k].s}</i>`).join('')||'<i class="box">?</i>'}</div><div>Nhịp: ${beats(mine)}/4</div>${ans?`<div class="ok">Đáp án: ${tgt.map(k=>C[k].s).join(' · ')}</div>`:''}<div class="row">${pal.map(k=>`<button class="alt car" data-k="${k}">${C[k].s}<br><small>${C[k].t}</small></button>`).join('')}</div><div><button id="pl">▶ Nghe</button> <button class="alt" id="un">↩ Xóa</button> <button class="alt" id="an">💡 Đáp án</button></div>`;
+  $('#pl').onclick=()=>play(tgt);$('#un').onclick=()=>{mine.pop();draw()};$('#an').onclick=()=>{if(!ans){miss++;ans=true;draw();play(tgt)}};document.querySelectorAll('.car').forEach(b=>b.onclick=()=>add(b.dataset.k))};
+ function add(k){if(beats(mine)+C[k].b>4){fb('Quá 4 nhịp rồi, bấm Xóa nhé','bad',1);return}mine.push(k);draw();if(beats(mine)==4){if(sig(mine)==sig(tgt)){if(!miss)sc++;r++;fb('Đúng nhịp! 🚂','ok');tm=setTimeout(round,1600)}else{miss++;fb('Chưa giống, nghe lại nhé','bad',1);say('Chưa giống, nghe lại nhé','Not the same, listen again',()=>{mine=[];ans=true;draw();play(tgt)})}}}
+ function round(){if(r>=R)return end(sc,R,'chuyến tàu xếp đúng ngay lần đầu');tgt=[];let left=4;while(left>0){const o=pal.filter(k=>C[k].b<=left),k=o[rnd(o.length)];tgt.push(k);left-=C[k].b}mine=[];miss=0;ans=false;draw();hud('Chuyến',r+1,R,sc);fb('');say(SAY[0],SAY[1],()=>play(tgt))}
+ cleanup=()=>clearTimeout(tm);round()}
+function simon(){shell();const lv=+S.lv,pl=[5,8,11][lv-1],goal=[5,7,9][lv-1];kb.labels(lv==1);let seq=[],pos=0,lives=3,lock=true,ts=[];
+ SAY=['Nghe dãy nốt rồi chơi lại. Dãy sẽ dài dần nhé','Listen to the notes, then play them back. The tune keeps growing'];
+ const hd=()=>$('#hud').innerHTML=`<span>Dãy nốt <b>${seq.length}/${goal}</b></span><span>${'❤️'.repeat(lives)||'💔'}</span>`;
+ const st=t=>$('#prompt').innerHTML=`<div class="big">🧠</div><div>${t}</div><button id="pl">▶ Nghe lại</button>`;
+ function play(){lock=true;st('Nghe nhé…');$('#pl').onclick=play;ts.forEach(clearTimeout);ts=seq.map((n,i)=>setTimeout(()=>{tone(M(n),0,.5);const e=kbEl.children[n];e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),400)},400+i*650));
+  ts.push(setTimeout(()=>{lock=false;pos=0;st('Đến lượt bạn!');$('#pl').onclick=play},400+seq.length*650))}
+ function next(){seq.push(rnd(pl));hd();fb('');play()}
+ kb.on=n=>{if(lock||n===null)return;const ok=n===seq[pos];kb.flash(n,ok);if(ok){pos++;if(pos==seq.length){lock=true;if(seq.length>=goal){fb('Bé nhớ giỏi quá! 🧠','ok');tm=setTimeout(()=>end(lives,3,'trái tim còn lại'),1600)}else{fb('Đúng rồi! Dãy dài thêm một nốt','ok');tm=setTimeout(next,1800)}}}
+  else{lives--;lock=true;hd();fb('Chưa đúng','bad',1);if(lives<1)say('Hết lượt rồi, cố lên lần sau nhé','Out of hearts, try again next time',()=>end(0,3,'trái tim còn lại'));else say('Chưa đúng, nghe lại nhé','Not quite, listen again',play)}};
+ cleanup=()=>{clearTimeout(tm);ts.forEach(clearTimeout)};say(SAY[0],SAY[1],next)}
+function turtle(){const lv=+S.lv,bass=S.cl=='b',pool=[[2,3,4,5,6],[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,7,8,9,10,11,12,13]][lv-1],len=[3,4,5][lv-1],R=4;shell();kb.labels(lv==1);let r=0,sc=0,miss,pos,arr;
+ SAY=['Bấm từng nốt trên khuông nhạc, đưa rùa con ra biển','Play each note on the staff to guide the baby turtle to the sea'];
+ const draw=()=>$('#prompt').innerHTML=`<div>${bass?'Khóa Fa':'Khóa Sol'} – bấm từng nốt, đưa rùa con ra biển</div>${staffSvg(arr,bass,pos)}<div class="trk"><span style="left:${pos/len*88}%">🐢</span><b>🌊</b></div>`;
+ function round(){if(r>=R)return end(sc,R,'chuyến rùa về biển đúng ngay lần đầu');arr=Array.from({length:len},()=>pool[rnd(pool.length)]);pos=0;miss=0;draw();hud('Rùa',r+1,R,sc);fb('');if(r==0)again()}
+ kb.on=n=>{if(n===null||pos>=len)return;const ok=n===arr[pos];kb.flash(n,ok);if(ok){pos++;draw();if(pos==len){if(!miss)sc++;r++;fb('Rùa con ra tới biển rồi! 🌊','ok');tm=setTimeout(round,1600)}}else{miss++;fb('Chưa đúng, thử lại nhé','bad')}};
+ cleanup=()=>clearTimeout(tm);round()}
+/* router */
+const G={street:['Phố Phím Đàn',street],tower:['Tháp Chữ Cái',tower],staff:['Sâu Đo Đọc Nốt',staff],ear:['Giai Điệu Bí Ẩn',ear],rhythm:['Tàu Nhịp Điệu',rhythm],free:['Chơi Tự Do',free],train:['Xếp Toa Tàu',train],simon:['Nhớ Giai Điệu',simon],turtle:['Rùa Con Về Biển',turtle]};
+function go(){const h=location.hash.slice(1),g=G[h];cleanup();cleanup=()=>{};kb.on=null;SK++;try{speechSynthesis.cancel()}catch(e){}setBase();$('#home').hidden=!!g;$('#play').hidden=!g;if(!g)return;$('#gt').textContent=g[0];$('.piano').style.display=h=='rhythm'||h=='train'?'none':'flex';g[1]()}
+addEventListener('hashchange',go);go();
+</script></body></html>
